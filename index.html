@@ -4,106 +4,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculadora de Hash</title>
+    <title>Simulador de Força Bruta</title>
 
     <style>
-        body {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
             font-family: Arial, sans-serif;
-            background: #e8f0fe;
-            text-align: center;
-            padding: 30px;
         }
 
-        .calculadora {
-            background: white;
-            max-width: 400px;
-            margin: auto;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 4px 10px #999;
+        body {
+            background: #101827;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #1e293b;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px #0005;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+            margin-bottom: 15px;
+        }
+
+        p {
+            text-align: center;
+            color: #cbd5e1;
+            margin-bottom: 20px;
         }
 
         input {
+            width: 100%;
             padding: 12px;
-            width: 85%;
-            margin: 10px;
-            border: 1px solid #aaa;
-            border-radius: 6px;
+            border-radius: 8px;
+            border: none;
+            margin-bottom: 15px;
+            font-size: 16px;
         }
 
         button {
-            padding: 12px 25px;
-            background: #2563eb;
+            width: 100%;
+            padding: 12px;
+            background: #0284c7;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
+            font-size: 16px;
             cursor: pointer;
         }
 
-        #resultado {
-            margin-top: 20px;
+        button:hover {
+            background: #0369a1;
+        }
+
+        .progress-container {
+            background: #334155;
+            height: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: #22c55e;
+            width: 0%;
+            height: 100%;
+            transition: width 0.1s;
+        }
+
+        .info {
+            margin-top: 15px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        #tentativa {
+            color: #38bdf8;
             font-weight: bold;
+        }
+
+        #resultado {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .aviso {
+            font-size: 12px;
+            margin-top: 20px;
+            color: #94a3b8;
         }
     </style>
 </head>
 
 <body>
 
-    <div class="calculadora">
-        <h1>Calculadora de Hash</h1>
+    <div class="container">
 
-        <p>Digite duas palavras diferentes:</p>
+        <h1>🔐 Simulador de Senhas</h1>
 
-        <input type="text" id="palavra1" placeholder="Primeira palavra">
+        <p>
+            Veja como funciona uma simulação de
+            tentativas de combinações de senhas.
+        </p>
 
-        <input type="text" id="palavra2" placeholder="Segunda palavra">
+        <input
+            type="password"
+            id="senha"
+            placeholder="Digite uma senha de até 3 caracteres"
+            maxlength="3"
+        >
 
-        <br>
+        <button onclick="iniciarSimulacao()">
+            Iniciar simulação
+        </button>
 
-        <button onclick="calcularHash()">Calcular Hash</button>
+        <div class="progress-container">
+            <div class="progress-bar" id="barra"></div>
+        </div>
+
+        <div class="info">
+            <p>Progresso: <span id="progresso">0%</span></p>
+            <p>Tentativas: <span id="contador">0</span></p>
+            <p>Última tentativa: <span id="tentativa">---</span></p>
+        </div>
 
         <div id="resultado"></div>
+
+        <p class="aviso">
+            Demonstração educativa: as tentativas são simuladas
+            e não acessam sistemas externos.
+        </p>
+
     </div>
 
     <script>
-        function calcula_hash(palavra) {
-            let hash = 0;
+        let intervalo;
 
-            for (let i = 0; i < palavra.length; i++) {
-                hash += palavra.charCodeAt(i);
-            }
+        function iniciarSimulacao() {
 
-            return hash;
-        }
+            const senha = document.getElementById("senha").value;
 
-        function calcularHash() {
-            let palavra1 = document.getElementById("palavra1").value;
-            let palavra2 = document.getElementById("palavra2").value;
-
-            let resultado = document.getElementById("resultado");
-
-            if (palavra1.length < 2 || palavra2.length < 2) {
-                resultado.innerHTML = "Digite duas palavras com pelo menos duas letras!";
+            if (senha.length < 1 || senha.length > 3) {
+                alert("Digite uma senha de 1 a 3 caracteres!");
                 return;
             }
 
-            let hash1 = calcula_hash(palavra1);
-            let hash2 = calcula_hash(palavra2);
+            clearInterval(intervalo);
 
-            resultado.innerHTML =
-                "Hash da primeira palavra: " + hash1 +
-                "<br>Hash da segunda palavra: " + hash2;
+            let contador = 0;
+            let porcentagem = 0;
 
-            if (palavra1.toLowerCase() !== palavra2.toLowerCase() && hash1 === hash2) {
-                resultado.innerHTML +=
-                    "<br><br>🎉 Encontramos uma colisão de hash!";
-            } else if (hash1 === hash2) {
-                resultado.innerHTML +=
-                    "<br><br>As palavras são iguais. Digite palavras diferentes!";
-            } else {
-                resultado.innerHTML +=
-                    "<br><br>As palavras geraram hashes diferentes. Tente novamente!";
-            }
+            const total = 100;
+
+            const barra = document.getElementById("barra");
+            const progresso = document.getElementById("progresso");
+            const contadorHTML = document.getElementById("contador");
+            const tentativa = document.getElementById("tentativa");
+            const resultado = document.getElementById("resultado");
+
+            barra.style.width = "0%";
+            progresso.innerText = "0%";
+            contadorHTML.innerText = "0";
+            tentativa.innerText = "---";
+            resultado.innerText = "";
+
+            intervalo = setInterval(() => {
+
+                contador++;
+
+                // Gera uma tentativa fictícia
+                const caracteres = "ABC123";
+                let tentativaAtual = "";
+
+                for (let i = 0; i < senha.length; i++) {
+                    tentativaAtual += caracteres[
+                        Math.floor(Math.random() * caracteres.length)
+                    ];
+                }
+
+                porcentagem = (contador / total) * 100;
+
+                barra.style.width = porcentagem + "%";
+                progresso.innerText = Math.floor(porcentagem) + "%";
+                contadorHTML.innerText = contador;
+                tentativa.innerText = tentativaAtual;
+
+                if (contador >= total) {
+
+                    clearInterval(intervalo);
+
+                    resultado.innerText =
+                        "Simulação concluída!";
+
+                    resultado.style.color = "#22c55e";
+                }
+
+            }, 50);
         }
     </script>
 
