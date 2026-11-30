@@ -4,218 +4,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador de Força Bruta</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #101827;
-            color: white;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .container {
-            background: #1e293b;
-            width: 100%;
-            max-width: 500px;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 0 20px #0005;
-        }
-
-        h1 {
-            text-align: center;
-            color: #38bdf8;
-            margin-bottom: 15px;
-        }
-
-        p {
-            text-align: center;
-            color: #cbd5e1;
-            margin-bottom: 20px;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: none;
-            margin-bottom: 15px;
-            font-size: 16px;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #0284c7;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #0369a1;
-        }
-
-        .progress-container {
-            background: #334155;
-            height: 20px;
-            border-radius: 10px;
-            margin-top: 25px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            background: #22c55e;
-            width: 0%;
-            height: 100%;
-            transition: width 0.1s;
-        }
-
-        .info {
-            margin-top: 15px;
-            text-align: center;
-            line-height: 1.8;
-        }
-
-        #tentativa {
-            color: #38bdf8;
-            font-weight: bold;
-        }
-
-        #resultado {
-            margin-top: 15px;
-            text-align: center;
-            font-size: 18px;
-            font-weight: bold;
-        }
-
-        .aviso {
-            font-size: 12px;
-            margin-top: 20px;
-            color: #94a3b8;
-        }
-    </style>
+    <title>Calculadora de Tokens</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <div class="container">
+    <main class="container">
 
-        <h1>🔐 Simulador de Senhas</h1>
+        <header>
+            <h1>⚡ Token Calculator</h1>
+            <p>Calcule tokens, palavras e caracteres do seu texto.</p>
+        </header>
 
-        <p>
-            Veja como funciona uma simulação de
-            tentativas de combinações de senhas.
-        </p>
+        <section class="calculator">
 
-        <input
-            type="password"
-            id="senha"
-            placeholder="Digite uma senha de até 3 caracteres"
-            maxlength="3"
-        >
+            <label for="texto">Digite ou cole seu texto:</label>
 
-        <button onclick="iniciarSimulacao()">
-            Iniciar simulação
-        </button>
+            <textarea id="texto"
+                placeholder="Digite seu texto aqui..."
+                oninput="calcular()"></textarea>
 
-        <div class="progress-container">
-            <div class="progress-bar" id="barra"></div>
-        </div>
+            <div class="buttons">
+                <button onclick="limpar()">Limpar texto</button>
+                <button onclick="copiar()">Copiar resultado</button>
+            </div>
 
-        <div class="info">
-            <p>Progresso: <span id="progresso">0%</span></p>
-            <p>Tentativas: <span id="contador">0</span></p>
-            <p>Última tentativa: <span id="tentativa">---</span></p>
-        </div>
+            <div class="results">
 
-        <div id="resultado"></div>
+                <div class="card">
+                    <span>Tokens estimados</span>
+                    <h2 id="tokens">0</h2>
+                </div>
 
-        <p class="aviso">
-            Demonstração educativa: as tentativas são simuladas
-            e não acessam sistemas externos.
-        </p>
+                <div class="card">
+                    <span>Palavras</span>
+                    <h2 id="palavras">0</h2>
+                </div>
 
-    </div>
+                <div class="card">
+                    <span>Caracteres</span>
+                    <h2 id="caracteres">0</h2>
+                </div>
 
-    <script>
-        let intervalo;
+            </div>
 
-        function iniciarSimulacao() {
+            <div class="cost">
+                <h3>Estimativa de custo</h3>
 
-            const senha = document.getElementById("senha").value;
+                <label for="preco">
+                    Preço por 1 milhão de tokens (US$)
+                </label>
 
-            if (senha.length < 1 || senha.length > 3) {
-                alert("Digite uma senha de 1 a 3 caracteres!");
-                return;
-            }
+                <input
+                    type="number"
+                    id="preco"
+                    value="2"
+                    min="0"
+                    step="0.01"
+                    oninput="calcular()">
 
-            clearInterval(intervalo);
+                <p>Custo estimado:</p>
+                <h2 id="custo">US$ 0.000000</h2>
+            </div>
 
-            let contador = 0;
-            let porcentagem = 0;
+            <div class="info">
+                <p>💡 Regra aproximada: 1 token equivale a
+                4 caracteres em textos em inglês. Em português,
+                a quantidade pode variar bastante.</p>
+            </div>
 
-            const total = 100;
+        </section>
 
-            const barra = document.getElementById("barra");
-            const progresso = document.getElementById("progresso");
-            const contadorHTML = document.getElementById("contador");
-            const tentativa = document.getElementById("tentativa");
-            const resultado = document.getElementById("resultado");
+        <footer>
+            Desenvolvido com HTML, CSS e JavaScript
+        </footer>
 
-            barra.style.width = "0%";
-            progresso.innerText = "0%";
-            contadorHTML.innerText = "0";
-            tentativa.innerText = "---";
-            resultado.innerText = "";
+    </main>
 
-            intervalo = setInterval(() => {
-
-                contador++;
-
-                // Gera uma tentativa fictícia
-                const caracteres = "ABC123";
-                let tentativaAtual = "";
-
-                for (let i = 0; i < senha.length; i++) {
-                    tentativaAtual += caracteres[
-                        Math.floor(Math.random() * caracteres.length)
-                    ];
-                }
-
-                porcentagem = (contador / total) * 100;
-
-                barra.style.width = porcentagem + "%";
-                progresso.innerText = Math.floor(porcentagem) + "%";
-                contadorHTML.innerText = contador;
-                tentativa.innerText = tentativaAtual;
-
-                if (contador >= total) {
-
-                    clearInterval(intervalo);
-
-                    resultado.innerText =
-                        "Simulação concluída!";
-
-                    resultado.style.color = "#22c55e";
-                }
-
-            }, 50);
-        }
-    </script>
-
+    <script src="script.js"></script>
 </body>
 </html>
